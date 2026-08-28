@@ -1,6 +1,6 @@
 import Fastify from "fastify";
 import dotenv from "dotenv";
-import { authenticationRoutes } from "./routes/authentication.route.js";
+import { appRoutes } from "./routes/index.js";
 
 dotenv.config();
 
@@ -8,7 +8,7 @@ const fastify = Fastify({
   logger: true,
 });
 
-fastify.register(authenticationRoutes, { prefix: "/api/auth" });
+fastify.register(appRoutes, { prefix: "/api" });
 
 fastify.get("/", async (request, reply) => {
   return { status: "ok", timestamp: new Date().toISOString() };
