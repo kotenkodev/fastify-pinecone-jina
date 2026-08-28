@@ -1,7 +1,0 @@
-import { FastifyInstance } from "fastify";
-
-export async function authenticationRoutes(fastify: FastifyInstance) {
-  fastify.get("/health", async (request, reply) => {
-    return { status: "ok", service: "auth-service" };
-  });
-}

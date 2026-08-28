@@ -1,8 +1,8 @@
 import { FastifyInstance } from "fastify";
-import { authenticationRoutes } from "./authentication.route.js";
+import { pineconeRoutes } from "./pinecone.route.js";
 
 export async function appRoutes(fastify: FastifyInstance) {
-  fastify.register(authenticationRoutes, { prefix: "/auth" });
+  fastify.register(pineconeRoutes, { prefix: "/pinecone" });
 }
 
-export * from "./authentication.route.js";
+export * from "./pinecone.route.js";
