@@ -1,28 +1,44 @@
 import { Pinecone } from "@pinecone-database/pinecone";
 import { env } from "../config/env.js";
 
-const pc = new Pinecone({
-  apiKey: env.PINECONE_API_KEY,
-});
+export class PineconeService {
+  private readonly pc: Pinecone;
 
-export const createIndex = async (name: string) => {
-  await pc.createIndex({
-    name: name,
-    dimension: 1536,
-    metric: "cosine",
-    spec: {
-      serverless: {
-        cloud: "aws",
-        region: env.PINECONE_REGION,
+  constructor() {
+    this.pc = new Pinecone({
+      apiKey: env.PINECONE_API_KEY,
+    });
+  }
+
+  async createIndex(name: string) {
+    await this.pc.createIndex({
+      name: name,
+      dimension: env.JINA_DIMENSIONS,
+      metric: "cosine",
+      spec: {
+        serverless: {
+          cloud: "aws",
+          region: env.PINECONE_REGION,
+        },
       },
-    },
-  });
-};
+    });
+  }
 
-export const deleteIndex = async (name: string) => {
-  await pc.deleteIndex(name);
-};
+  async deleteIndex(name: string) {
+    await this.pc.deleteIndex(name);
+  }
 
-export const getIndex = async (name: string) => {
-  return pc.Index({ name: name });
-};
+  async describeIndex(name: string) {
+    return await this.pc.describeIndex(name);
+  }
+
+  async getAllIndexes() {
+    const result = await this.pc.listIndexes();
+
+    if (!result.indexes) {
+      throw new Error("No indexes found");
+    }
+
+    return result.indexes;
+  }
+}
