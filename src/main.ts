@@ -1,6 +1,10 @@
 import Fastify from "fastify";
 import { env } from "./config/env.js";
 import { appRoutes } from "./routes/index.js";
+import cors from "@fastify/cors";
+
+import fastifySwagger from "@fastify/swagger";
+import fastifySwaggerUi from "@fastify/swagger-ui";
 
 const fastify = Fastify({
   logger: true,
@@ -14,6 +18,29 @@ fastify.setErrorHandler((error, request, reply) => {
     status: "error",
     message: error.message || "Internal server error",
   });
+});
+
+await fastify.register(cors, { origin: true });
+
+await fastify.register(fastifySwagger, {
+  openapi: {
+    info: {
+      title: "Pinecone API",
+      description: "API for managing Pinecone vector database indexes",
+      version: "1.0.0",
+    },
+    tags: [
+      { name: "Pinecone", description: "Pinecone Index Management Endpoints" },
+    ],
+  },
+});
+
+await fastify.register(fastifySwaggerUi, {
+  routePrefix: "/documentation",
+  uiConfig: {
+    docExpansion: "full",
+    deepLinking: false,
+  },
 });
 
 fastify.register(appRoutes, { prefix: "/api" });
