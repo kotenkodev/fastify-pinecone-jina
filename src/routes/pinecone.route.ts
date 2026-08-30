@@ -4,14 +4,7 @@ import {
   deleteIndex,
   getIndex,
 } from "../services/pinecone.service.js";
-
-interface IndexBody {
-  name: string;
-}
-
-interface IndexQuery {
-  name: string;
-}
+import { indexNameSchema } from "../dtos/pinecone.dto.js";
 
 export async function pineconeRoutes(fastify: FastifyInstance) {
   fastify.get(
@@ -20,15 +13,6 @@ export async function pineconeRoutes(fastify: FastifyInstance) {
       schema: {
         tags: ["Pinecone"],
         summary: "Check Pinecone service health",
-        response: {
-          200: {
-            type: "object",
-            properties: {
-              status: { type: "string" },
-              service: { type: "string" },
-            },
-          },
-        },
       },
     },
     async () => {
@@ -36,39 +20,17 @@ export async function pineconeRoutes(fastify: FastifyInstance) {
     }
   );
 
-  fastify.post<{ Body: IndexBody }>(
+  fastify.post(
     "/create",
     {
       schema: {
         tags: ["Pinecone"],
         summary: "Create a new Pinecone index",
-        body: {
-          type: "object",
-          required: ["name"],
-          properties: {
-            name: { type: "string", description: "Name of the Pinecone index to create" },
-          },
-        },
-        response: {
-          200: {
-            type: "object",
-            properties: {
-              status: { type: "string" },
-              message: { type: "string" },
-            },
-          },
-          400: {
-            type: "object",
-            properties: {
-              status: { type: "string" },
-              message: { type: "string" },
-            },
-          },
-        },
+        body: indexNameSchema,
       },
     },
     async (request, reply) => {
-      const { name } = request.body;
+      const { name } = request.body as { name: string };
 
       const index = await getIndex(name);
 
@@ -88,32 +50,17 @@ export async function pineconeRoutes(fastify: FastifyInstance) {
     }
   );
 
-  fastify.delete<{ Body: IndexBody }>(
+  fastify.delete(
     "/delete",
     {
       schema: {
         tags: ["Pinecone"],
         summary: "Delete a Pinecone index",
-        body: {
-          type: "object",
-          required: ["name"],
-          properties: {
-            name: { type: "string", description: "Name of the Pinecone index to delete" },
-          },
-        },
-        response: {
-          200: {
-            type: "object",
-            properties: {
-              status: { type: "string" },
-              message: { type: "string" },
-            },
-          },
-        },
+        body: indexNameSchema,
       },
     },
     async (request) => {
-      const { name } = request.body;
+      const { name } = request.body as { name: string };
 
       await deleteIndex(name);
 
@@ -124,23 +71,17 @@ export async function pineconeRoutes(fastify: FastifyInstance) {
     }
   );
 
-  fastify.get<{ Querystring: IndexQuery }>(
+  fastify.get(
     "/",
     {
       schema: {
         tags: ["Pinecone"],
         summary: "Get Pinecone index description",
-        querystring: {
-          type: "object",
-          required: ["name"],
-          properties: {
-            name: { type: "string", description: "Name of the Pinecone index to describe" },
-          },
-        },
+        querystring: indexNameSchema,
       },
     },
     async (request) => {
-      const { name } = request.query;
+      const { name } = request.query as { name: string };
 
       const index = await getIndex(name);
 

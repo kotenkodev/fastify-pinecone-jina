@@ -5,10 +5,19 @@ import cors from "@fastify/cors";
 
 import fastifySwagger from "@fastify/swagger";
 import fastifySwaggerUi from "@fastify/swagger-ui";
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+  ZodTypeProvider,
+} from "fastify-type-provider-zod";
 
 const fastify = Fastify({
   logger: true,
-});
+}).withTypeProvider<ZodTypeProvider>();
+
+fastify.setValidatorCompiler(validatorCompiler);
+fastify.setSerializerCompiler(serializerCompiler);
 
 fastify.setErrorHandler((error, request, reply) => {
   fastify.log.error(error);
@@ -23,6 +32,7 @@ fastify.setErrorHandler((error, request, reply) => {
 await fastify.register(cors, { origin: true });
 
 await fastify.register(fastifySwagger, {
+  transform: jsonSchemaTransform,
   openapi: {
     info: {
       title: "Pinecone API",
