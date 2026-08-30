@@ -17,7 +17,11 @@ const envSchema = z.object({
   PINECONE_REGION: z
     .string()
     .min(1, "PINECONE_REGION environment variable is required"),
-  JINA_API_KEY: z.string().optional(),
+  JINA_API_KEY: z
+    .string()
+    .min(1, "JINA_API_KEY environment variable is required"),
+  JINA_MODEL: z.string().default("jina-code-embeddings-1.5b"),
+  JINA_DIMENSIONS: z.coerce.number().default(1536),
 });
 
 const _env = envSchema.safeParse(process.env);

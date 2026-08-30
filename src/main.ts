@@ -12,6 +12,9 @@ import {
   ZodTypeProvider,
 } from "fastify-type-provider-zod";
 
+import { pineconePlugin } from "./plugins/pinecone.plugin.js";
+import { jinaPlugin } from "./plugins/jina.plugin.js";
+
 const fastify = Fastify({
   logger: true,
 }).withTypeProvider<ZodTypeProvider>();
@@ -19,7 +22,7 @@ const fastify = Fastify({
 fastify.setValidatorCompiler(validatorCompiler);
 fastify.setSerializerCompiler(serializerCompiler);
 
-fastify.setErrorHandler((error, request, reply) => {
+fastify.setErrorHandler((error: any, request, reply) => {
   fastify.log.error(error);
 
   const statusCode = error.statusCode ?? 500;
@@ -30,6 +33,9 @@ fastify.setErrorHandler((error, request, reply) => {
 });
 
 await fastify.register(cors, { origin: true });
+
+await fastify.register(pineconePlugin);
+await fastify.register(jinaPlugin);
 
 await fastify.register(fastifySwagger, {
   transform: jsonSchemaTransform,
@@ -55,7 +61,7 @@ await fastify.register(fastifySwaggerUi, {
 
 fastify.register(appRoutes, { prefix: "/api" });
 
-fastify.get("/", async (request, reply) => {
+fastify.get("/", async () => {
   return { status: "ok", timestamp: new Date().toISOString() };
 });
 
