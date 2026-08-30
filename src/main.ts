@@ -12,8 +12,11 @@ import {
   ZodTypeProvider,
 } from "fastify-type-provider-zod";
 
+import fastifyMultipart from "@fastify/multipart";
+
 import { pineconePlugin } from "./plugins/pinecone.plugin.js";
 import { jinaPlugin } from "./plugins/jina.plugin.js";
+import { parserPlugin } from "./plugins/parser.plugin.js";
 
 const fastify = Fastify({
   logger: true,
@@ -33,20 +36,28 @@ fastify.setErrorHandler((error: any, request, reply) => {
 });
 
 await fastify.register(cors, { origin: true });
+await fastify.register(fastifyMultipart, {
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+  },
+});
 
 await fastify.register(pineconePlugin);
 await fastify.register(jinaPlugin);
+await fastify.register(parserPlugin);
 
 await fastify.register(fastifySwagger, {
   transform: jsonSchemaTransform,
   openapi: {
     info: {
       title: "Pinecone API",
-      description: "API for managing Pinecone vector database indexes",
+      description: "API for managing Pinecone vector database indexes and AI services",
       version: "1.0.0",
     },
     tags: [
       { name: "Pinecone", description: "Pinecone Index Management Endpoints" },
+      { name: "Jina", description: "Jina AI Embeddings Endpoints" },
+      { name: "Parser", description: "Document Parsing and Text Extraction Endpoints" },
     ],
   },
 });
@@ -56,6 +67,7 @@ await fastify.register(fastifySwaggerUi, {
   uiConfig: {
     docExpansion: "full",
     deepLinking: false,
+    tagsSorter: "alpha",
   },
 });
 
