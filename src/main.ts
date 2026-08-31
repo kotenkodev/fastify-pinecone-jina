@@ -53,14 +53,21 @@ await fastify.register(fastifySwagger, {
   openapi: {
     info: {
       title: "Pinecone API",
-      description: "API for managing Pinecone vector database indexes and AI services",
+      description:
+        "API for managing Pinecone vector database indexes and AI services",
       version: "1.0.0",
     },
     tags: [
       { name: "Pinecone", description: "Pinecone Index Management Endpoints" },
       { name: "Jina", description: "Jina AI Embeddings Endpoints" },
-      { name: "Parser", description: "Document Parsing and Text Extraction Endpoints" },
-      { name: "Ingestion", description: "Document Processing and Vector Ingestion Endpoints" },
+      {
+        name: "Parser",
+        description: "Document Parsing and Text Extraction Endpoints",
+      },
+      {
+        name: "Ingestion",
+        description: "Document Processing and Vector Ingestion Endpoints",
+      },
     ],
   },
 });

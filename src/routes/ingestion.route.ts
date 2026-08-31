@@ -1,5 +1,11 @@
 import { FastifyInstance } from "fastify";
-import { ingestPdfSchema } from "../dtos/ingestion.dto.js";
+import {
+  ingestPdfSchema,
+  queryPdfSchema,
+  QueryPdfDto,
+  askQuestionSchema,
+  AskQuestionDto,
+} from "../dtos/ingestion.dto.js";
 
 export async function ingestionRoutes(fastify: FastifyInstance) {
   fastify.get(
@@ -42,12 +48,69 @@ export async function ingestionRoutes(fastify: FastifyInstance) {
 
       const result = await fastify.ingestion.processAndIndexPdf(
         buffer,
+        data.filename,
         indexName,
       );
 
       return {
         status: "ok",
         message: "PDF processed and indexed successfully",
+        data: result,
+      };
+    },
+  );
+
+  fastify.post(
+    "/query-pdf",
+    {
+      schema: {
+        tags: ["Ingestion"],
+        summary: "Query indexed PDF content in a specific namespace (filename)",
+        body: queryPdfSchema,
+      },
+    },
+    async (request, reply) => {
+      const { question, filename, topK, indexName } =
+        request.body as QueryPdfDto;
+
+      const result = await fastify.ingestion.queryPdf(
+        question,
+        filename,
+        topK,
+        indexName,
+      );
+
+      return {
+        status: "ok",
+        message: "Query executed successfully",
+        data: result,
+      };
+    },
+  );
+
+  fastify.post(
+    "/ask-pdf",
+    {
+      schema: {
+        tags: ["Ingestion"],
+        summary: "Ask AI a question about a PDF using RAG over its namespace",
+        body: askQuestionSchema,
+      },
+    },
+    async (request, reply) => {
+      const { question, filename, topK, indexName } =
+        request.body as AskQuestionDto;
+
+      const result = await fastify.ingestion.askQuestionAboutPdf(
+        question,
+        filename,
+        topK,
+        indexName,
+      );
+
+      return {
+        status: "ok",
+        message: "AI question processed successfully",
         data: result,
       };
     },

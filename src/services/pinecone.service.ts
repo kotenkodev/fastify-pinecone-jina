@@ -1,4 +1,4 @@
-import { Pinecone } from "@pinecone-database/pinecone";
+import { Pinecone, PineconeRecord } from "@pinecone-database/pinecone";
 import { env } from "../config/env.js";
 
 export class PineconeService {
@@ -40,5 +40,29 @@ export class PineconeService {
     }
 
     return result.indexes;
+  }
+
+  async upsert(
+    indexName: string,
+    vectors: PineconeRecord[],
+    namespace?: string,
+  ) {
+    const index = this.pc.Index({ name: indexName });
+    return index.upsert({ records: vectors, namespace });
+  }
+
+  async query(
+    indexName: string,
+    vector: number[],
+    topK: number = 5,
+    namespace?: string,
+  ) {
+    const index = this.pc.Index({ name: indexName });
+    return await index.query({
+      vector,
+      topK,
+      namespace,
+      includeMetadata: true,
+    });
   }
 }

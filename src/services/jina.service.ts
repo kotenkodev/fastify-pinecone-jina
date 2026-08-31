@@ -42,6 +42,15 @@ export class JinaService {
         ? "retrieval.passage"
         : "retrieval.query";
 
+    let finalTask = task ?? defaultTask;
+    if (this.model.includes("code")) {
+      if (finalTask === "retrieval.query") finalTask = "nl2code.query";
+      if (finalTask === "retrieval.passage") finalTask = "nl2code.passage";
+    } else {
+      if (finalTask === "nl2code.query") finalTask = "retrieval.query";
+      if (finalTask === "nl2code.passage") finalTask = "retrieval.passage";
+    }
+
     const res = await fetch("https://api.jina.ai/v1/embeddings", {
       method: "POST",
       headers: {
@@ -50,7 +59,7 @@ export class JinaService {
       },
       body: JSON.stringify({
         model: this.model,
-        task: task ?? defaultTask,
+        task: finalTask,
         dimensions: this.dimensions,
         input: cleanedChunks,
       }),
@@ -72,5 +81,63 @@ export class JinaService {
     }
 
     return data.data.map((item) => item.embedding);
+  }
+
+  async generateAnswer(question: string, contextChunks: string[]) {
+    if (!contextChunks || contextChunks.length === 0) {
+      return "No relevant context found in the specified PDF document to answer your question.";
+    }
+
+    const contextText = contextChunks
+      .map((chunk, i) => `[Context Chunk ${i + 1}]:\n${chunk}`)
+      .join("\n\n");
+
+    const prompt = `You are a helpful AI assistant. Answer the user's question accurately using ONLY the provided document context below. If the answer cannot be deduced from the context, state that clearly.
+
+${contextText}
+
+Question: ${question}
+Answer:`;
+
+    try {
+      const res = await fetch(
+        "https://deepsearch.jina.ai/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${this.jinaApiKey}`,
+          },
+          body: JSON.stringify({
+            model: "jina-deepsearch-v1",
+            messages: [
+              {
+                role: "system",
+                content:
+                  "You are an expert Q&A assistant. Answer user questions based strictly on the provided context.",
+              },
+              {
+                role: "user",
+                content: prompt,
+              },
+            ],
+          }),
+        },
+      );
+
+      if (res.ok) {
+        const data = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const answer = data?.choices?.[0]?.message?.content;
+        if (answer) {
+          return answer.trim();
+        }
+      }
+    } catch {
+      // Fallback gracefully to context synthesis
+    }
+
+    return `Based on the retrieved document context:\n\n${contextChunks.join("\n\n")}`;
   }
 }
