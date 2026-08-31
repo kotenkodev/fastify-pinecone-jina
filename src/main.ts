@@ -17,6 +17,7 @@ import fastifyMultipart from "@fastify/multipart";
 import { pineconePlugin } from "./plugins/pinecone.plugin.js";
 import { jinaPlugin } from "./plugins/jina.plugin.js";
 import { parserPlugin } from "./plugins/parser.plugin.js";
+import { ingestionPlugin } from "./plugins/ingestion.plugin.js";
 
 const fastify = Fastify({
   logger: true,
@@ -45,6 +46,7 @@ await fastify.register(fastifyMultipart, {
 await fastify.register(pineconePlugin);
 await fastify.register(jinaPlugin);
 await fastify.register(parserPlugin);
+await fastify.register(ingestionPlugin);
 
 await fastify.register(fastifySwagger, {
   transform: jsonSchemaTransform,
@@ -58,6 +60,7 @@ await fastify.register(fastifySwagger, {
       { name: "Pinecone", description: "Pinecone Index Management Endpoints" },
       { name: "Jina", description: "Jina AI Embeddings Endpoints" },
       { name: "Parser", description: "Document Parsing and Text Extraction Endpoints" },
+      { name: "Ingestion", description: "Document Processing and Vector Ingestion Endpoints" },
     ],
   },
 });

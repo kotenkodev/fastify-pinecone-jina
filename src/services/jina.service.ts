@@ -12,9 +12,35 @@ export class JinaService {
   }
 
   async generateEmbeddings(chunks: string[], task?: string) {
+    if (!chunks || chunks.length === 0) {
+      throw new Error("No text chunks provided for embedding generation");
+    }
+
+    const cleanedChunks = chunks
+      .map((chunk) => {
+        const wellFormed =
+          typeof (chunk as any).toWellFormed === "function"
+            ? (chunk as any).toWellFormed()
+            : chunk;
+        return wellFormed
+          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+          .replace(/[\uD800-\uDFFF]/g, "")
+          .trim();
+      })
+      .filter((chunk) => chunk.length > 0);
+
+    if (cleanedChunks.length === 0) {
+      throw new Error("No valid text found in chunks to encode");
+    }
+
+    const isMultiple = cleanedChunks.length > 1;
     const defaultTask = this.model.includes("code")
-      ? "nl2code.query"
-      : "retrieval.query";
+      ? isMultiple
+        ? "nl2code.passage"
+        : "nl2code.query"
+      : isMultiple
+        ? "retrieval.passage"
+        : "retrieval.query";
 
     const res = await fetch("https://api.jina.ai/v1/embeddings", {
       method: "POST",
@@ -26,7 +52,7 @@ export class JinaService {
         model: this.model,
         task: task ?? defaultTask,
         dimensions: this.dimensions,
-        input: chunks,
+        input: cleanedChunks,
       }),
     });
 
@@ -41,11 +67,10 @@ export class JinaService {
       data: Array<{ embedding: number[] }>;
     };
 
-    const embedding = data?.data?.[0]?.embedding;
-    if (!embedding || embedding.length === 0) {
+    if (!data?.data || data.data.length === 0) {
       throw new Error("Jina AI returned an empty or invalid embedding vector");
     }
 
-    return embedding;
+    return data.data.map((item) => item.embedding);
   }
 }
